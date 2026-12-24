@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f0eb">
+<title>365 — 今日という日を、残していく。</title>
+<style>
+:root{--ink:#373630;--muted:#89867e;--line:#d8d5ce;--paper:#fff;--bg:#f2f0eb;--accent:#777267}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);touch-action:pan-x pan-y pinch-zoom}
+.app{width:100%;max-width:760px;height:100dvh;min-height:0;margin:0 auto;padding:7px 10px calc(7px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:5px;overflow:hidden}
+header{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 3px 2px}
+.brand{font-family:Georgia,serif;font-size:23px;letter-spacing:2px;font-weight:500}
+.tagline{font-size:10px;letter-spacing:.12em;color:var(--muted)}
+.controls{flex:0 0 auto;display:flex;gap:5px;align-items:center;flex-wrap:nowrap;margin:0}
+button,.tool-label{border:1px solid #d6d2ca;background:#faf9f6;color:var(--ink);border-radius:8px;padding:6px 8px;font-size:11px;min-height:30px}
+button.active{background:#e6e2da;border-color:#aaa59a}
+button:active{opacity:.7}
+.date-control{display:flex;align-items:center;gap:7px;margin-left:auto;color:var(--muted);font-size:11px}
+input[type=date]{border:1px solid #d6d2ca;background:#faf9f6;color:var(--ink);border-radius:7px;padding:7px;font:12px inherit;max-width:145px}
+.paper-wrap{flex:1 1 auto;min-height:0;width:100%;background:#fff;box-shadow:0 3px 15px rgba(43,39,31,.06);border:1px solid #e9e7e2;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.paper{position:relative;width:min(100%,calc((100dvh - 145px) * .73));height:auto;max-height:100%;aspect-ratio:.73;background:#fff;overflow:hidden;touch-action:pan-x pan-y pinch-zoom;flex:0 1 auto}
+.date-mark{position:absolute;z-index:5;right:5.3%;top:4.2%;display:flex;align-items:center;gap:7px;color:#817e77;font-family:Georgia,serif;font-size:10px;letter-spacing:.12em;pointer-events:none}
+.date-writing{font-family:-apple-system,BlinkMacSystemFont,sans-serif;font-size:10px;letter-spacing:0;color:#8d8981;white-space:nowrap}
+.date-writing span{display:inline-block;border-bottom:1px solid #aaa69e;width:23px;height:15px;margin:0 2px}
+.date-writing span:first-child{width:30px}
+#ink{position:absolute;inset:0;width:100%;height:100%;z-index:2;touch-action:pan-x pan-y pinch-zoom}
+#photos{position:absolute;inset:0;z-index:3;pointer-events:none}
+.photo{position:absolute;pointer-events:auto;touch-action:none;transform-origin:center center;user-select:none;-webkit-user-drag:none}
+.photo img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.photo.selected{outline:1px dashed #8c887e;outline-offset:3px}
+.photo .handle{position:absolute;width:18px;height:18px;border:1px solid #fff;background:#777267;border-radius:50%;box-shadow:0 0 0 1px #777267;right:-9px;bottom:-9px}
+.photo .rotate{position:absolute;width:16px;height:16px;border:1px solid #fff;background:#777267;border-radius:50%;box-shadow:0 0 0 1px #777267;left:-8px;top:-8px}
+.toolbar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:4px 7px;flex-wrap:wrap;padding:2px 0 0}
+.toolgroup{display:flex;align-items:center;gap:5px}
+.toolgroup label{font-size:11px;color:var(--muted)}
+input[type=color]{width:31px;height:31px;border:0;background:transparent;padding:0}
+input[type=range]{width:85px;accent-color:#777267}
+.status{font-size:11px;color:#8b887f;margin-left:auto;min-height:16px}
+.note{display:none}
+.hidden{display:none!important}
+@media(min-width:600px){.date-mark{font-size:12px}.date-writing{font-size:11px}}
+@media(max-height:700px){.app{gap:3px;padding-top:4px;padding-bottom:4px}.brand{font-size:18px}.tagline{font-size:9px}.toolgroup label{font-size:10px}button,.tool-label{min-height:26px;padding:4px 6px;font-size:10px}.toolbar{gap:2px 4px}.controls{gap:4px}.paper{width:min(100%,calc((100dvh - 112px) * .73))}}
+#penOff{background:#f1efeb}
+.crop-modal{position:fixed;inset:0;z-index:50;background:rgba(30,29,26,.58);display:none;align-items:center;justify-content:center;padding:18px}
+.crop-modal.open{display:flex}
+.crop-panel{width:min(100%,520px);max-height:92dvh;overflow:auto;background:#faf9f6;border-radius:14px;padding:14px;box-shadow:0 12px 40px #0003}
+.crop-panel h2{font-size:15px;font-weight:500;margin:0 0 10px}
+.crop-preview{position:relative;width:100%;height:min(55dvh,420px);background:#e8e5de;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.crop-preview img{max-width:100%;max-height:100%;object-fit:contain}
+.crop-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.crop-controls label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.crop-actions{display:flex;justify-content:flex-end;gap:8px}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">365</div><div class="tagline">今日という日を、残していく。</div></header>
+<div class="controls">
+<button id="prev">‹ 前の日</button>
+<button id="today">今日</button>
+<button id="next">次の日 ›</button>
+<div class="date-control"><span>ページ</span><input id="day" type="date"></div>
+</div>
+<div class="paper-wrap">
+<div class="paper" id="paper">
+<canvas id="ink"></canvas>
+<div id="photos"></div>
+</div>
+</div>
+<div class="toolbar">
+<div class="toolgroup">
+<button id="pen" class="active">ペンON</button>
+<button id="penOff">ペンOFF</button>
+<button id="eraser">消しゴム</button>
+</div>
+<div class="toolgroup"><label for="color">色</label><input id="color" type="color" value="#34332f"></div>
+<div class="toolgroup"><label for="width">太さ</label><input id="width" type="range" min="1" max="18" value="3"></div>
+<div class="toolgroup">
+<button id="undo">戻す</button><button id="clearPage">全消去</button>
+</div>
+<div class="toolgroup">
+<button id="addPhoto">写真を貼る</button>
+<button id="cropPhoto">トリミング</button>
+<input id="photoInput" class="hidden" type="file" accept="image/*">
+</div>
+<div class="toolgroup"><button id="deletePhoto">写真を削除</button></div>
+<div class="status" id="status">自動保存</div>
+</div>
+<p class="note">写真をタップして選択。写真本体をドラッグして移動、右下の丸でサイズ変更、左上の丸で回転できます。選択した写真は「トリミング」で切り抜けます。「全消去」はこの日付の手書きと写真をすべて消します。ページの内容はこのブラウザ内に保存されます。</p>
+</div>
+<div class="crop-modal" id="cropModal">
+  <div class="crop-panel">
+    <h2>写真をトリミング</h2>
+    <div class="crop-preview"><img id="cropPreview" alt="トリミングする写真"></div>
+    <div class="crop-controls">
+      <label>拡大・縮小 <input id="cropZoom" type="range" min="1" max="3" step=".01" value="1"></label>
+      <label>左右位置 <input id="cropX" type="range" min="0" max="100" value="50"></label>
+      <label>上下位置 <input id="cropY" type="range" min="0" max="100" value="50"></label>
+      <label>回転 <input id="cropRotate" type="range" min="-180" max="180" value="0"></label>
+    </div>
+    <div class="crop-actions"><button id="cancelCrop">キャンセル</button><button id="applyCrop" class="active">切り抜きを適用</button></div>
+  </div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const paper=$('paper'), canvas=$('ink'), ctx=canvas.getContext('2d'), photosEl=$('photos');
+const dayInput=$('day'), status=$('status');
+let currentDate=localDateString(new Date()), strokes=[], redoStack=[], activeStroke=null, tool='pen', selectedPhoto=null, photoItems=[], photoGesture=null, saveTimer=null, penEnabled=true, activePointers=new Set(), cropTarget=null;
+function localDateString(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),da=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${da}`}
+function sizeCanvas(){const r=paper.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);canvas.style.width=r.width+'px';canvas.style.height=r.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);redraw()}
+function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}}
+function drawStroke(s){if(!s.points.length)return;const w=canvas.clientWidth,h=canvas.clientHeight;ctx.save();ctx.globalCompositeOperation=s.tool==='eraser'?'destination-out':'source-over';ctx.strokeStyle=s.color;ctx.fillStyle=s.color;ctx.lineWidth=s.width*Math.min(w,h)/390;ctx.lineCap='round';ctx.lineJoin='round';if(s.points.length===1){const p=s.points[0];ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(ctx.lineWidth/2,.7),0,Math.PI*2);ctx.fill()}else{ctx.beginPath();ctx.moveTo(s.points[0].x*w,s.points[0].y*h);for(let i=1;i<s.points.length;i++)ctx.lineTo(s.points[i].x*w,s.points[i].y*h);ctx.stroke()}ctx.restore()}
+function redraw(){ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);strokes.forEach(drawStroke)}
+function setTool(t){tool=t;penEnabled=t!=='off';$('pen').classList.toggle('active',t==='pen');$('penOff').classList.toggle('active',t==='off');$('eraser').classList.toggle('active',t==='eraser')}
+function cancelStroke(){if(activeStroke){const idx=strokes.indexOf(activeStroke);if(idx>=0)strokes.splice(idx,1);activeStroke=null;redraw()}}
+canvas.addEventListener('pointerdown',e=>{
+  activePointers.add(e.pointerId);
+  if(activePointers.size>1){cancelStroke();return}
+  if(e.target!==canvas||!penEnabled)return;
+  const p=point(e);
+  e.preventDefault();
+  const s={tool,color:$('color').value,width:Number($('width').value),points:[p]};
+  activeStroke=s;strokes.push(s);redoStack=[];drawStroke(s);scheduleSave();
+});
+canvas.addEventListener('pointermove',e=>{if(activePointers.size>1){cancelStroke();return}if(!activeStroke)return;e.preventDefault();activeStroke.points.push(point(e));redraw()});
+function endStroke(e){activePointers.delete(e.pointerId);if(activeStroke){activeStroke=null;scheduleSave()}}
+canvas.addEventListener('pointerup',endStroke);canvas.addEventListener('pointercancel',e=>{activePointers.delete(e.pointerId);cancelStroke()});
+canvas.addEventListener('touchstart',e=>{if(e.touches.length>1)cancelStroke()},{passive:true});
+$('pen').onclick=()=>setTool('pen');$('penOff').onclick=()=>setTool('off');$('eraser').onclick=()=>setTool('eraser');
+$('undo').onclick=()=>{if(strokes.length){redoStack.push(strokes.pop());redraw();scheduleSave()}};
+$('clearPage').onclick=()=>{if(!strokes.length&&!photoItems.length)return;if(confirm('このページの手書きと写真をすべて消去しますか？')){strokes=[];redoStack=[];photoItems=[];selectedPhoto=null;activeStroke=null;redraw();renderPhotos();scheduleSave()}};
+function selectPhoto(id){selectedPhoto=id;renderPhotos()}
+function renderPhotos(){photosEl.innerHTML='';photoItems.forEach(p=>{const el=document.createElement('div');el.className='photo'+(p.id===selectedPhoto?' selected':'');el.style.left=(p.x*100)+'%';el.style.top=(p.y*100)+'%';el.style.width=(p.w*100)+'%';el.style.height=(p.h*100)+'%';el.style.transform=`rotate(${p.rot}deg)`;const img=document.createElement('img');img.src=p.src;el.appendChild(img);if(p.id===selectedPhoto){const h=document.createElement('div');h.className='handle';h.dataset.action='resize';const r=document.createElement('div');r.className='rotate';r.dataset.action='rotate';el.append(h,r)}el.dataset.id=p.id;photosEl.appendChild(el)})}
+photosEl.addEventListener('pointerdown',e=>{const el=e.target.closest('.photo');if(!el)return;e.preventDefault();e.stopPropagation();const id=el.dataset.id,p=photoItems.find(x=>x.id===id);selectPhoto(id);const action=e.target.dataset.action||'move';const rect=paper.getBoundingClientRect(),cx=rect.left+(p.x+p.w/2)*rect.width,cy=rect.top+(p.y+p.h/2)*rect.height;photoGesture={id,action,startX:e.clientX,startY:e.clientY,x:p.x,y:p.y,w:p.w,h:p.h,rot:p.rot,cx,cy,startDist:Math.hypot(e.clientX-cx,e.clientY-cy),startAngle:Math.atan2(e.clientY-cy,e.clientX-cx)};el.setPointerCapture?.(e.pointerId)});
+window.addEventListener('pointermove',e=>{if(!photoGesture)return;const g=photoGesture,p=photoItems.find(x=>x.id===g.id),r=paper.getBoundingClientRect();if(g.action==='move'){p.x=Math.max(0,Math.min(1-p.w,g.x+(e.clientX-g.startX)/r.width));p.y=Math.max(0,Math.min(1-p.h,g.y+(e.clientY-g.startY)/r.height))}else if(g.action==='resize'){const dist=Math.hypot(e.clientX-g.cx,e.clientY-g.cy);const factor=Math.max(.35,Math.min(3,dist/Math.max(1,g.startDist)));p.w=Math.max(.12,Math.min(.85,g.w*factor));p.h=Math.max(.1,Math.min(.85,g.h*factor))}else if(g.action==='rotate'){const angle=Math.atan2(e.clientY-g.cy,e.clientX-g.cx);p.rot=g.rot+(angle-g.startAngle)*180/Math.PI}renderPhotos()});
+window.addEventListener('pointerup',()=>{if(photoGesture){photoGesture=null;scheduleSave()}});
+$('addPhoto').onclick=()=>$('photoInput').click();
+$('photoInput').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;const data=await readAsDataURL(f);const img=new Image();img.onload=()=>{const ratio=img.width/img.height;let w=.36,h=w/ratio;if(h>.42){h=.42;w=h*ratio}const p={id:'p'+Date.now(),src:data,x:.32,y:.32,w,h,rot:0};photoItems.push(p);selectPhoto(p.id);scheduleSave()};img.src=data;e.target.value=''};
+function readAsDataURL(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+
+function openCrop(){
+  if(!selectedPhoto){alert('先にトリミングしたい写真を選択してください。');return}
+  cropTarget=photoItems.find(p=>p.id===selectedPhoto);
+  if(!cropTarget)return;
+  $('cropPreview').src=cropTarget.src;
+  $('cropZoom').value='1';$('cropX').value='50';$('cropY').value='50';$('cropRotate').value='0';
+  $('cropModal').classList.add('open');
+}
+$('cropPhoto').onclick=openCrop;
+$('cancelCrop').onclick=()=>{$('cropModal').classList.remove('open');cropTarget=null};
+$('cropModal').addEventListener('click',e=>{if(e.target===$('cropModal')){$('cropModal').classList.remove('open');cropTarget=null}});
+$('applyCrop').onclick=()=>{
+  if(!cropTarget)return;
+  const img=new Image();
+  img.onload=()=>{
+    const out=document.createElement('canvas'),size=1200;out.width=size;out.height=size;
+    const c=out.getContext('2d');
+    const zoom=Number($('cropZoom').value),px=Number($('cropX').value)/100,py=Number($('cropY').value)/100;
+    const angle=Number($('cropRotate').value)*Math.PI/180;
+    const base=Math.max(size/img.width,size/img.height)*zoom;
+    c.translate(size/2,size/2);c.rotate(angle);c.drawImage(img,-img.width*base/2+(0.5-px)*img.width*base*0.35,-img.height*base/2+(0.5-py)*img.height*base*0.35,img.width*base,img.height*base);
+    cropTarget.src=out.toDataURL('image/jpeg',0.92);
+    $('cropModal').classList.remove('open');cropTarget=null;renderPhotos();scheduleSave();
+  };
+  img.onerror=()=>alert('写真を読み込めませんでした。もう一度お試しください。');
+  img.src=cropTarget.src;
+};
+
+$('deletePhoto').onclick=()=>{if(!selectedPhoto)return;photoItems=photoItems.filter(p=>p.id!==selectedPhoto);selectedPhoto=null;renderPhotos();scheduleSave()};
+paper.addEventListener('pointerdown',e=>{if(!e.target.closest('.photo')){selectedPhoto=null;renderPhotos()}});
+function scheduleSave(){status.textContent='保存中…';clearTimeout(saveTimer);saveTimer=setTimeout(savePage,450)}
+function dbOpen(){return new Promise((resolve,reject)=>{const req=indexedDB.open('365-diary-v01',1);req.onupgradeneeded=()=>req.result.createObjectStore('pages',{keyPath:'date'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+async function savePage(){try{const db=await dbOpen();const data={date:currentDate,strokes,photos:photoItems,updatedAt:Date.now()};await new Promise((resolve,reject)=>{const tx=db.transaction('pages','readwrite');tx.objectStore('pages').put(data);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();status.textContent='保存しました'}catch(err){status.textContent='保存できませんでした';console.error(err)}}
+async function loadPage(date){currentDate=date;dayInput.value=date;strokes=[];redoStack=[];photoItems=[];selectedPhoto=null;try{const db=await dbOpen();const data=await new Promise((resolve,reject)=>{const req=db.transaction('pages').objectStore('pages').get(date);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});db.close();if(data){strokes=data.strokes||[];photoItems=data.photos||[]}}catch(err){console.error(err)}redraw();renderPhotos();status.textContent='保存先：このiPhoneのブラウザ'}
+function moveDay(n){const d=new Date(currentDate+'T12:00:00');d.setDate(d.getDate()+n);loadPage(localDateString(d))}
+$('prev').onclick=()=>moveDay(-1);$('next').onclick=()=>moveDay(1);$('today').onclick=()=>loadPage(localDateString(new Date()));dayInput.onchange=()=>{if(dayInput.value)loadPage(dayInput.value)};
+window.addEventListener('resize',()=>{sizeCanvas()});
+sizeCanvas();loadPage(currentDate);
+})();
+</script>
+</body>
+</html>
